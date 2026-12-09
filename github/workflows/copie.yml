@@ -1,0 +1,42 @@
+name: Copie des listes API
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  copie:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Télécharger les quatre listes
+        env:
+          API_KEY_READ: ${{ secrets.API_KEY_READ }}
+          API_KEY_WRITE: ${{ secrets.API_KEY_WRITE }}
+        run: |
+          mkdir -p copies
+          curl -fsSL -H "Authorization: Bearer $API_KEY_READ" \
+            "https://reference.dia3.certif.academy/api/v1/entrees-calendrier?par_page=200" \
+            -o copies/briefs.json
+          curl -fsSL -H "Authorization: Bearer $API_KEY_WRITE" \
+            "https://e5.dia3.certif.academy/api/v1/contenus?par_page=200" \
+            -o copies/contenus.json
+          curl -fsSL -H "Authorization: Bearer $API_KEY_WRITE" \
+            "https://e5.dia3.certif.academy/api/v1/questions?par_page=200" \
+            -o copies/questions.json
+          curl -fsSL -H "Authorization: Bearer $API_KEY_WRITE" \
+            "https://e5.dia3.certif.academy/api/v1/logs?par_page=200" \
+            -o copies/journaux.json
+
+      - name: Enregistrer la copie
+        run: |
+          git config user.name "copie-agent"
+          git config user.email "copie-agent@users.noreply.github.com"
+          git add copies
+          git diff --staged --quiet || git commit -m "Copie des listes API" 
+          git push
