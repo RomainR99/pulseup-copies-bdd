@@ -3,7 +3,7 @@ name: Copie des listes API
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "5,15,25,35,45,55 * * * *"
 
 permissions:
   contents: write
